@@ -28,6 +28,11 @@ export type BuildKudePdfInput = {
   qrUrl: string;
   /** Branding opcional. Si no viene o es inválido, se usa el diseño Neura. */
   branding?: KudeBranding | null;
+  /**
+   * Etiqueta del tipo de documento para el KuDE (título y línea "Tipo de documento").
+   * Por defecto "Factura electrónica"; para notas de crédito: "Nota de crédito electrónica".
+   */
+  tipoDocumentoLabel?: string;
 };
 
 const A4_W = 595.28;
@@ -259,6 +264,7 @@ function drawTableChunk(
 
 export async function buildKudePdfBuffer(input: BuildKudePdfInput): Promise<Buffer> {
   const { parsed, numeroFactura, dProtAut, qrUrl, branding } = input;
+  const tipoDocumentoLabel = input.tipoDocumentoLabel?.trim() || "Factura electrónica";
 
   /**
    * Branding resolution: si la empresa configuró color/logo válidos, los usamos;
@@ -279,7 +285,7 @@ export async function buildKudePdfBuffer(input: BuildKudePdfInput): Promise<Buff
   });
 
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setTitle(`KuDE — Factura ${numeroFactura}`);
+  pdfDoc.setTitle(`KuDE — ${tipoDocumentoLabel} ${numeroFactura}`.trim());
   pdfDoc.setAuthor("Neura ERP");
 
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -408,7 +414,7 @@ export async function buildKudePdfBuffer(input: BuildKudePdfInput): Promise<Buff
   rightBaseline += rightLineLead;
   drawTextRight(page, `Vigencia: ${parsed.timbrado.dFeIniT}`, rightEdge, rightBaseline, 8, font, BLACK);
   rightBaseline += rightLineLead;
-  drawTextRight(page, "Tipo de documento: Factura electrónica", rightEdge, rightBaseline, 8, font, BLACK);
+  drawTextRight(page, `Tipo de documento: ${tipoDocumentoLabel}`, rightEdge, rightBaseline, 8, font, BLACK);
   rightBaseline += rightLineLead;
   drawTextRight(page, `Nº: ${nroTimbrado}`, rightEdge, rightBaseline, 9, fontBold, BLACK);
   rightBaseline += rightLineLead;
