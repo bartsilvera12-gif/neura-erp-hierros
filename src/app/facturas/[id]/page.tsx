@@ -178,7 +178,7 @@ function FacturaDetalleInner() {
           </p>
         </div>
         <div className="flex gap-2 print:hidden">
-          {resumen?.factura_electronica?.estado_sifen === "aprobado" && (
+          {["firmado", "enviado", "en_proceso", "aprobado"].includes(String(resumen?.factura_electronica?.estado_sifen ?? "")) && (
             <a
               href={`/api/facturas/${id}/sifen/kude`}
               target="_blank"
